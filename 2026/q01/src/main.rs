@@ -4,17 +4,20 @@ fn main() {
     let contents = fs::read_to_string("./src/input.txt").expect("failed to read file");
 
     let mut h = HashMap::new();
-    for n in contents.trim().split('\n') {
+    for n in contents.split_terminator("\n") {
         let n: i32 = n.parse().expect("not a number string");
-        h.entry(n).and_modify(|i| *i += 1).or_insert(1);
+        *h.entry(n).or_insert(0) += 1
     }
 
-    let mut v: Vec<i32> = Vec::new();
-    for _ in 0..3 {
-        let hc = h.clone();
-        let i1 = hc.iter().min_by_key(|x| x.1).expect("no max");
-        h.remove(i1.0);
-        v.push(*i1.0);
-    }
-    println!("{}", v[0] * v[1] * v[2]);
+    let mut pairs: Vec<_> = h.iter().collect();
+    pairs.sort_by_key(|p| p.1);
+
+    let mut max_prod = 1;
+    let mut min_prod = 1;
+    (0..3).for_each(|i| {
+        max_prod *= pairs[pairs.len() - i - 1].0;
+        min_prod *= pairs[i].0;
+    });
+
+    println!("part A is {max_prod}, part B is {min_prod}");
 }
