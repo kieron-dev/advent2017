@@ -1,0 +1,60 @@
+run:
+  timeout: 5m
+  tests: true
+  modules-download-mode: readonly
+
+linters:
+  enable:
+    - errcheck # Check for unchecked errors
+    - gosimple # Simplify code
+    - govet # Vet examines Go source code
+    - ineffassign # Detect ineffectual assignments
+    - staticcheck # Comprehensive static analysis
+    - typecheck # Type-check Go code
+    - unused # Find unused code
+    - gofmt # Check formatting
+    - goimports # Check imports
+    - misspell # Fix common spelling mistakes
+    - revive # Fast, configurable linter
+    - gosec # Security-focused linting
+    - bodyclose # Check HTTP body is closed
+    - noctx # Find HTTP requests without context
+    - gocritic # Opinionated linter with many checks
+    - unparam # Find unused function parameters
+    - unconvert # Remove unnecessary type conversions
+
+linters-settings:
+  errcheck:
+    check-blank: true
+    check-type-assertions: false
+
+  govet:
+    enable-all: true
+    disable:
+      - shadow
+      - fieldalignment
+
+  revive:
+    rules:
+      - name: exported
+        disabled: false
+      - name: var-naming
+        disabled: false
+
+  gosec:
+    excludes:
+      - G404 # Use of weak random number generator
+
+  goimports:
+    local-prefixes: github.com/yourorg/yourproject
+
+issues:
+  exclude-rules:
+    # Exclude some linters from running on tests
+    - path: _test\.go
+      linters:
+        - gosec
+        - errcheck
+
+  max-issues-per-linter: 0
+  max-same-issues: 0
