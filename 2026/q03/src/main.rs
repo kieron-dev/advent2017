@@ -3,7 +3,6 @@ use std::fs;
 fn main() {
     let contents = fs::read_to_string("src/input.txt").expect("file open error");
     let grid: Vec<Vec<char>> = contents
-        .trim()
         .lines()
         .map(|line| line.chars().collect())
         .collect();
