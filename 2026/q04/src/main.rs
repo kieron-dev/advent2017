@@ -2,10 +2,7 @@ use std::{collections::HashSet, fs};
 
 fn main() {
     let contents = fs::read_to_string("src/input").expect("failed to open file");
-    let mut sum = 0;
-    for l in contents.lines() {
-        sum += min_repeat(l);
-    }
+    let sum = contents.lines().fold(0, |acc, l| acc + min_repeat(l));
     println!("part a: {}", sum);
 
     let long = contents.replace('\n', "");
