@@ -2,11 +2,11 @@ use std::{collections::HashSet, fs};
 
 fn main() {
     let contents = fs::read_to_string("src/input").expect("failed to open file");
-    let mut res = 0;
+    let mut sum = 0;
     for l in contents.lines() {
-        res += min_repeat(l);
+        sum += min_repeat(l);
     }
-    println!("part a: {}", res);
+    println!("part a: {}", sum);
 
     let long = contents.replace('\n', "");
     println!("part b: {}", min_repeat(&long))
@@ -33,18 +33,16 @@ fn min_repeat(s: &str) -> i32 {
 
 #[cfg(test)]
 mod test {
-    use std::collections::HashMap;
-
     use crate::min_repeat;
 
     #[test]
     fn test_min_repeat() {
-        for (s, expected) in HashMap::from([
+        for (s, expected) in [
             ("rgbrgbrgbr", 3),
             ("?rv", 2),
             ("o??v???y", 5),
             ("??bg?v??", 4),
-        ]) {
+        ] {
             assert_eq!(min_repeat(s), expected);
         }
     }
