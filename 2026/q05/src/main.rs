@@ -45,6 +45,11 @@ fn parse(s: &str) -> Button {
     panic!("not a recognised button");
 }
 
+fn line_to_buttons(s: &str) -> Vec<Button> {
+    let ops: Vec<Button> = s.split_whitespace().map(parse).collect();
+    ops
+}
+
 fn apply(btn: &Button, val: i32) -> i32 {
     match btn {
         Button::Append(n) => 10 * val + n,
@@ -85,12 +90,9 @@ fn apply(btn: &Button, val: i32) -> i32 {
 
 fn main() {
     let contents = fs::read_to_string("src/input").expect("file read error");
+    let ops = line_to_buttons(&contents);
 
-    let ops: Vec<Button> = contents.split_whitespace().map(parse).collect();
-
-    let mut part_a_vals = HashSet::new();
-    part_a_vals.insert(0);
-    possibilities_a(&mut part_a_vals, 0, 3, &ops);
+    let part_a_vals = possibilities_a(3, &ops);
     let part_a: i32 = part_a_vals.iter().sum();
     println!("part a: {}", part_a);
 
@@ -98,24 +100,19 @@ fn main() {
     println!("part b: {}", part_b);
 }
 
-fn possibilities_a(
-    cur_possibilities: &mut HashSet<i32>,
-    depth: i32,
-    max_depth: i32,
-    ops: &Vec<Button>,
-) {
-    if depth == max_depth {
-        return;
-    }
+fn possibilities_a(max_depth: i32, ops: &Vec<Button>) -> HashSet<i32> {
+    let mut res = HashSet::from([0]);
 
-    for v in cur_possibilities.clone().iter() {
-        for op in ops {
-            let n = apply(op, *v);
-            cur_possibilities.insert(n);
-        }
-    }
+    (0..max_depth).for_each(|_| {
+        res.clone().iter().for_each(|v| {
+            for op in ops {
+                let n = apply(op, *v);
+                res.insert(n);
+            }
+        })
+    });
 
-    possibilities_a(cur_possibilities, depth + 1, max_depth, ops);
+    res
 }
 
 fn possibilities_b(ops: &Vec<Button>) -> HashSet<i32> {
@@ -146,7 +143,7 @@ mod test {
 
     use crate::{
         Button::{self},
-        apply, parse, possibilities_a, possibilities_b,
+        apply, line_to_buttons, parse, possibilities_a, possibilities_b,
     };
 
     #[test]
@@ -167,8 +164,6 @@ mod test {
 
     #[test]
     fn test_apply() {
-        // [0->9] [5] [1->9] [oct] [*7] [bksp] [7] [*9] [/3]
-
         [
             (123, Button::Append(7), 1237),
             (3, Button::Multiply(8), 24),
@@ -188,11 +183,7 @@ mod test {
 
     #[test]
     fn test_possibilites_a() {
-        let ops: Vec<Button> = "[9] [*9] [/2] [1->9] [oct] [bksp]"
-            .split_whitespace()
-            .map(parse)
-            .collect();
-
+        let ops = line_to_buttons("[9] [*9] [/2] [1->9] [oct] [bksp]");
         let mut vals = HashSet::new();
         vals.insert(0);
         possibilities_a(&mut vals, 0, 3, &ops);
@@ -209,11 +200,7 @@ mod test {
 
     #[test]
     fn test_possibilites_b() {
-        let ops: Vec<Button> = "[9] [*9] [/2] [1->9] [oct] [bksp]"
-            .split_whitespace()
-            .map(parse)
-            .collect();
-
+        let ops = line_to_buttons("[9] [*9] [/2] [1->9] [oct] [bksp]");
         let vals = possibilities_b(&ops);
         let sum: i32 = vals.iter().sum();
         assert_eq!(sum, 35332647);
