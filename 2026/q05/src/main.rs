@@ -184,9 +184,7 @@ mod test {
     #[test]
     fn test_possibilites_a() {
         let ops = line_to_buttons("[9] [*9] [/2] [1->9] [oct] [bksp]");
-        let mut vals = HashSet::new();
-        vals.insert(0);
-        possibilities_a(&mut vals, 0, 3, &ops);
+        let vals = possibilities_a(3, &ops);
         assert_eq!(
             vals,
             HashSet::from([
